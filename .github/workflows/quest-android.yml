@@ -1,0 +1,51 @@
+name: Build Quest APK
+
+on:
+  push:
+    branches:
+      - codex/quest-standalone-android
+    paths:
+      - "quest_app/**"
+      - ".github/workflows/quest-android.yml"
+  pull_request:
+    paths:
+      - "quest_app/**"
+      - ".github/workflows/quest-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android ARM64 APK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.0"
+          channel: stable
+          cache: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Resolve Quest app packages
+        working-directory: quest_app
+        run: flutter pub get
+      - name: Generate Gradle wrapper
+        working-directory: quest_app/android
+        run: gradle wrapper --gradle-version 8.14.3
+      - name: Build Quest APK
+        working-directory: quest_app
+        run: flutter build apk --release --target-platform android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yaas-quest-arm64
+          path: quest_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
