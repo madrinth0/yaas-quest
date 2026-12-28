@@ -45,17 +45,14 @@ class _QuestHomePageState extends State<QuestHomePage> {
 
   Future<void> _pickFiles() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final files = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: const ['apk', 'obb'],
-        allowMultiple: true,
-        withData: false,
-        allowCompression: false,
       );
-      if (result == null) return;
+      if (files.isEmpty) return;
       final apkPaths = <String>[];
       final obbPaths = <String>[];
-      for (final file in result.files) {
+      for (final file in files) {
         final path = file.path;
         if (path == null) continue;
         if (path.toLowerCase().endsWith('.apk')) {
