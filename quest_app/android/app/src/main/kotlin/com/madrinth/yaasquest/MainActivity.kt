@@ -69,13 +69,14 @@ class MainActivity : FlutterActivity() {
             if (archiveInfos.any { it.packageName != targetPackage }) {
                 throw IllegalArgumentException("All APKs in one install must belong to the same app.")
             }
-            val baseIndexes = archiveInfos.indices.filter { archiveInfos[it].splitName == null }
+            val splitNames = archiveInfos.map { it.splitNames?.firstOrNull() }
+            val baseIndexes = splitNames.indices.filter { splitNames[it] == null }
             if (baseIndexes.size != 1) {
                 throw IllegalArgumentException("Select exactly one base APK and any split APK files.")
             }
             val baseIndex = baseIndexes.single()
-            val splitNames = archiveInfos.mapNotNull { it.splitName }
-            if (splitNames.size != splitNames.distinct().size) {
+            val namedSplits = splitNames.filterNotNull()
+            if (namedSplits.size != namedSplits.distinct().size) {
                 throw IllegalArgumentException("The selection contains duplicate APK splits.")
             }
 
@@ -89,7 +90,7 @@ class MainActivity : FlutterActivity() {
             installer.openSession(sessionId).use { session ->
                 val orderedIndexes = listOf(baseIndex) + files.indices.filter { it != baseIndex }
                 orderedIndexes.forEach { index ->
-                    val splitName = archiveInfos[index].splitName
+                    val splitName = splitNames[index]
                     val entryName = if (splitName == null) "base.apk" else "split_$splitName.apk"
                     val file = files[index]
                     FileInputStream(file).use { input ->
