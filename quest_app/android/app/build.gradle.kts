@@ -25,6 +25,14 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+
+    // CI uses the generated debug keystore to sign the downloadable release APK.
+    // This makes the artifact installable without storing a private signing key in the repo.
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
 }
 
 flutter {
