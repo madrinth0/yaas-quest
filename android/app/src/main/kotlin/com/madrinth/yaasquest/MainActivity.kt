@@ -141,8 +141,12 @@ class MainActivity : FlutterActivity() {
         val callback = pendingFolderResult
         pendingFolderResult = null
         if (callback == null) return
-        val uri = data?.data
-        if (resultCode != RESULT_OK || uri == null) {
+        if (resultCode != RESULT_OK || data == null) {
+            callback.success(null)
+            return
+        }
+        val uri = data.data
+        if (uri == null) {
             callback.success(null)
             return
         }
